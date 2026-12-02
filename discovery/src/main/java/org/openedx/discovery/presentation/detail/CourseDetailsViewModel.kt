@@ -3,6 +3,8 @@ package org.openedx.discovery.presentation.detail
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.openedx.core.config.Config
 import org.openedx.core.data.storage.CorePreferences
@@ -10,6 +12,7 @@ import org.openedx.core.system.connection.NetworkConnection
 import org.openedx.core.system.notifier.CourseDashboardUpdate
 import org.openedx.core.system.notifier.DiscoveryNotifier
 import org.openedx.core.worker.CalendarSyncScheduler
+import org.openedx.discovery.R
 import org.openedx.discovery.domain.interactor.DiscoveryInteractor
 import org.openedx.discovery.domain.model.Course
 import org.openedx.discovery.presentation.DiscoveryAnalytics
@@ -17,6 +20,7 @@ import org.openedx.discovery.presentation.DiscoveryAnalyticsEvent
 import org.openedx.discovery.presentation.DiscoveryAnalyticsKey
 import org.openedx.foundation.presentation.BaseViewModel
 import org.openedx.foundation.system.ResourceManager
+import java.util.Date
 
 class CourseDetailsViewModel(
     val courseId: String,
@@ -58,7 +62,8 @@ class CourseDetailsViewModel(
                 course?.let {
                     _uiState.value = CourseDetailsUIState.CourseData(
                         course = it,
-                        isUserLoggedIn = isUserLoggedIn
+                        isUserLoggedIn = isUserLoggedIn,
+                        canEnroll = checkCanEnroll(it), // WB: invite-only
                     )
                 } ?: run {
                     handleErrorUiMessage(
@@ -155,5 +160,32 @@ class CourseDetailsViewModel(
                 put(DiscoveryAnalyticsKey.CONVERSION.key, courseId)
             }
         )
+    }
+
+    // WB: invite-only — popup text; null while loading. Fetched once, on first tap.
+    private val _inviteInstructions = MutableStateFlow<String?>(null)
+    val inviteInstructions = _inviteInstructions.asStateFlow()
+
+    // WB: invite-only — only invitation-only / not-yet-open courses make the extra request.
+    // Any failure shows Enroll, so this can never block enrollment.
+    private suspend fun checkCanEnroll(course: Course): Boolean {
+        val notOpenYet = course.enrollmentStart?.after(Date()) == true
+        if (course.isEnrolled || !hasInternetConnection || (!course.invitationOnly && !notOpenYet)) {
+            return true
+        }
+        return runCatching { interactor.canEnroll(course.courseId) }.getOrDefault(true)
+    }
+
+    // WB: invite-only — blank field, null, 404 or network error → web's default message
+    fun loadInviteInstructions() {
+        if (_inviteInstructions.value != null) return
+        viewModelScope.launch {
+            val html = runCatching { interactor.getInviteInstructions(courseId) }.getOrNull()
+            _inviteInstructions.value = html?.takeIf { it.isNotBlank() }
+                ?: resourceManager.getString(
+                    R.string.discovery_invite_instructions_default,
+                    config.getFeedbackEmailAddress()
+                )
+        }
     }
 }
