@@ -71,7 +71,12 @@ class DiscoveryRepository(
             searchQuery = query,
             page = pageNumber,
             mobile = true,
-            mobileSearch = true
+            mobileSearch = true,
+            // WB: same as iOS — send the logged-in user's username (null when logged out)
+            username = preferencesManager.user?.username,
+            // WB: same as iOS — no permissions filter for search, so invitation-only
+            // courses can be found. Discover list and partner filter are unchanged.
+            permission = emptyList()
         )
         return CourseList(
             pageResponse.pagination.mapToDomain(),
@@ -82,4 +87,12 @@ class DiscoveryRepository(
     suspend fun getOrganizations(): List<Organization> {
         return api.getOrganizations()
     }
+
+    // WB: invite-only
+    suspend fun canEnroll(courseId: String): Boolean =
+        api.getCourseEnrollmentInfo(courseId).canEnroll ?: true
+
+    // WB: invite-only
+    suspend fun getInviteInstructions(courseId: String): String? =
+        api.getInviteInstructions(courseId).html
 }
