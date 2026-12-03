@@ -19,3 +19,11 @@ local.properties
 .venv/
 i18n/
 **/values-*/strings.xml
+
+# WB: environment config kept local, not tracked
+/default_config/
+# WB: release build outputs (signed .aab/.apk)
+/app/prod/
+*.aab
+# WB: local-dev cleartext HTTP config
+/app/src/main/res/xml/network_security_config.xml
