@@ -30,4 +30,9 @@ class DiscoveryInteractor(private val repository: DiscoveryRepository) {
     suspend fun getCoursesListFromCache(): List<Course> {
         return repository.getCachedCoursesList()
     }
+
+    // WB: invite-only
+    suspend fun canEnroll(id: String) = repository.canEnroll(id)
+
+    suspend fun getInviteInstructions(id: String) = repository.getInviteInstructions(id)
 }

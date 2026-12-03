@@ -8,7 +8,7 @@ import java.util.regex.Pattern
 buildscript {
     ext {
         // Plugin versions
-        android_gradle_plugin_version = '8.12.2'
+        android_gradle_plugin_version = '8.13.2'
         google_services_version = '4.4.3'
         firebase_crashlytics_version = '3.0.6'
         ksp_version = '2.2.10-2.0.2'

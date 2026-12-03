@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WB: custom strings, kept separate from upstream strings.xml to avoid merge conflicts -->
+<resources>
+    <string name="discovery_invitation_only">Enrollment in this course is by invitation only.</string>
+    <string name="discovery_enrollment_starts_on">Enrollment will start on %1$s.</string>
+    <string name="discovery_enrollment_closed">Enrollment is closed.</string>
+    <string name="discovery_how_to_get_invite">How to get an invite</string>
+    <string name="discovery_invite_instructions_default">Enrollment in this course is managed by the organization offering it. Please contact your program administrator or %1$s for information on how to receive an invitation.</string>
+</resources>

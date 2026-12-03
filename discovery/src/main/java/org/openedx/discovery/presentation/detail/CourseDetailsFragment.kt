@@ -161,6 +161,7 @@ class CourseDetailsFragment : Fragment() {
 
                 val uiState by viewModel.uiState.observeAsState()
                 val uiMessage by viewModel.uiMessage.collectAsState(initial = null)
+                val inviteInstructions by viewModel.inviteInstructions.collectAsState() // WB: invite-only
 
                 val colorBackgroundValue = MaterialTheme.appColors.background.value
                 val colorTextValue = MaterialTheme.appColors.textPrimary.value
@@ -218,6 +219,8 @@ class CourseDetailsFragment : Fragment() {
                     onSignInClick = {
                         router.navigateToSignIn(parentFragmentManager, viewModel.courseId, null)
                     },
+                    inviteInstructions = inviteInstructions, // WB: invite-only
+                    onInviteHelpClick = viewModel::loadInviteInstructions, // WB: invite-only
                 )
             }
         }
@@ -251,6 +254,8 @@ internal fun CourseDetailsScreen(
     onButtonClick: () -> Unit,
     onRegisterClick: () -> Unit,
     onSignInClick: () -> Unit,
+    inviteInstructions: String? = null, // WB: invite-only
+    onInviteHelpClick: () -> Unit = {}, // WB: invite-only
 ) {
     val configuration = LocalConfiguration.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -351,6 +356,9 @@ internal fun CourseDetailsScreen(
                                         hasInternetConnection = hasInternetConnection,
                                         isInternetConnectionShown = isInternetConnectionShown,
                                         course = uiState.course,
+                                        canEnroll = uiState.canEnroll, // WB: invite-only
+                                        inviteInstructions = inviteInstructions,
+                                        onInviteHelpClick = onInviteHelpClick,
                                         onButtonClick = {
                                             onButtonClick()
                                         }
@@ -362,6 +370,9 @@ internal fun CourseDetailsScreen(
                                         hasInternetConnection = hasInternetConnection,
                                         isInternetConnectionShown = isInternetConnectionShown,
                                         course = uiState.course,
+                                        canEnroll = uiState.canEnroll, // WB: invite-only
+                                        inviteInstructions = inviteInstructions,
+                                        onInviteHelpClick = onInviteHelpClick,
                                         onButtonClick = {
                                             onButtonClick()
                                         }
@@ -514,6 +525,9 @@ private fun CourseDetailNativeContent(
     hasInternetConnection: Boolean,
     isInternetConnectionShown: MutableState<Boolean>,
     onButtonClick: () -> Unit,
+    canEnroll: Boolean, // WB: invite-only
+    inviteInstructions: String?,
+    onInviteHelpClick: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
     val buttonWidth by remember(key1 = windowSize) {
@@ -591,6 +605,9 @@ private fun CourseDetailNativeContent(
             } else if (enrollmentEnd != null && Date() > enrollmentEnd) {
                 EnrollOverLabel()
                 Spacer(Modifier.height(24.dp))
+            } else if (!canEnroll) { // WB: invite-only
+                EnrollBlockedLabel(course, inviteInstructions, onInviteHelpClick)
+                Spacer(Modifier.height(24.dp))
             }
             Text(
                 modifier = Modifier.testTag("txt_course_name"),
@@ -605,7 +622,7 @@ private fun CourseDetailNativeContent(
                 style = MaterialTheme.appTypography.labelMedium,
                 color = MaterialTheme.appColors.primary
             )
-            if (!(enrollmentEnd != null && Date() > enrollmentEnd)) {
+            if (!(enrollmentEnd != null && Date() > enrollmentEnd) && canEnroll) { // WB: invite-only
                 Spacer(Modifier.height(32.dp))
                 if (course.isEnrolled) {
                     // User is enrolled - show regular View Course button
@@ -686,6 +703,9 @@ private fun CourseDetailNativeContentLandscape(
     hasInternetConnection: Boolean,
     isInternetConnectionShown: MutableState<Boolean>,
     onButtonClick: () -> Unit,
+    canEnroll: Boolean, // WB: invite-only
+    inviteInstructions: String?,
+    onInviteHelpClick: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
     val buttonWidth by remember(key1 = windowSize) {
@@ -736,6 +756,9 @@ private fun CourseDetailNativeContentLandscape(
                 Spacer(Modifier.height(24.dp))
             } else if (enrollmentEnd != null && Date() > enrollmentEnd) {
                 EnrollOverLabel()
+                Spacer(Modifier.height(24.dp))
+            } else if (!canEnroll) { // WB: invite-only
+                EnrollBlockedLabel(course, inviteInstructions, onInviteHelpClick)
                 Spacer(Modifier.height(24.dp))
             } else {
                 OpenEdXButton(
