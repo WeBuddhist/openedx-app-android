@@ -3,7 +3,9 @@ package org.openedx.discovery.data.api
 import okhttp3.ResponseBody
 import org.openedx.core.data.model.EnrollBody
 import org.openedx.discovery.data.model.CourseDetails
+import org.openedx.discovery.data.model.CourseEnrollmentInfo
 import org.openedx.discovery.data.model.CourseList
+import org.openedx.discovery.data.model.InviteInstructions
 import org.openedx.discovery.data.model.Organization
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -39,4 +41,12 @@ interface DiscoveryApi {
 
     @GET("api/partners/")
     suspend fun getOrganizations(): List<Organization>
+
+    // WB: invite-only
+    @GET("/api/courseware/course/{course_id}")
+    suspend fun getCourseEnrollmentInfo(@Path("course_id") courseId: String): CourseEnrollmentInfo
+
+    // WB: invite-only
+    @GET("/api/courses/{course_id}/invite-instructions/")
+    suspend fun getInviteInstructions(@Path("course_id") courseId: String): InviteInstructions
 }
