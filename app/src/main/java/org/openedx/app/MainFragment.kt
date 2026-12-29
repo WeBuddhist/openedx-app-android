@@ -264,6 +264,7 @@ class MainFragment : Fragment(R.layout.fragment_main) {
      */
     private fun fixBottomNavigationTextRendering() {
         binding.bottomNavView.post {
+            if (view == null) return@post // screen already closed: nothing to fix
             val bottomNavMenuView = binding.bottomNavView.getChildAt(0) as? android.view.ViewGroup
             bottomNavMenuView?.let { menuView ->
                 for (i in 0 until menuView.childCount) {
